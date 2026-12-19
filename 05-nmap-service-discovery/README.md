@@ -1,5 +1,5 @@
-# Nmap Service Discovery and Host Fingerprinting on a Lab Subnet
-> Used nmap to discover live hosts and common open TCP ports on the lab subnet, fingerprinted the operating system of two hosts, and compared TCP SYN ("stealth") scanning with a full connect scan, with the detection and hardening response for each.
+# Nmap Service Discovery and Host Fingerprinting on an Isolated Subnet
+> Used nmap to discover live hosts and common open TCP ports on the test subnet, fingerprinted the operating system of two hosts, and compared TCP SYN ("stealth") scanning with a full connect scan, with the detection and hardening response for each.
 
 | | |
 |---|---|
@@ -9,10 +9,10 @@
 | **Frameworks** | MITRE ATT&CK T1046 (Network Service Discovery); NIST SP 800-53 RA-5 (vulnerability monitoring and scanning), SI-4 (system monitoring) |
 
 ## Executive summary
-Discovery scanning shows an attacker, or a defender doing attack-surface review, which hosts are reachable and which services they expose. The lab scanned its own virtual subnet with nmap, identified the gateway and the VM, and tested OS fingerprinting and SYN scanning. OS detection worked against the VM and failed against the hypervisor's NAT gateway, and a SYN scan was run against the same two targets for comparison. The main lesson is that discovery is cheap and noisy, so the defence is to reduce what is exposed and to make scanning visible to monitoring.
+Discovery scanning shows an attacker, or a defender doing attack-surface review, which hosts are reachable and which services they expose. The test scanned its own virtual subnet with nmap, identified the gateway and the VM, and tested OS fingerprinting and SYN scanning. OS detection worked against the VM and failed against the hypervisor's NAT gateway, and a SYN scan was run against the same two targets for comparison. The main lesson is that discovery is cheap and noisy, so the defence is to reduce what is exposed and to make scanning visible to monitoring.
 
 ## Objectives and scope
-- Discover live hosts and common open TCP ports on the lab subnet.
+- Discover live hosts and common open TCP ports on the test subnet.
 - Fingerprint the operating system of a host that accepts probes, and explain a failure.
 - Compare a SYN scan with a connect scan, and explain why SYN scanning is used.
 - Describe how defenders detect and limit this activity.

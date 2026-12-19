@@ -8,7 +8,7 @@ Hands-on Linux and SSH hardening, network traffic analysis, Docker isolation, co
 - Assessed a macOS workstation against NIST SP 800-179 across six control areas. Weaknesses were ranked, and each deferred control was recorded with its residual-risk reason (cost or storage).
 - Captured HTTP, HTTPS and DNS with `tcpdump` and showed that cleartext HTTP payloads and DNS names are visible to an on-path observer while TLS content is not. Documented NAT and resolver behaviour from observed output.
 - Built a user-defined Docker bridge, verified name-based container connectivity, and compared bridge, host and none network modes for isolation, with the reasons host networking should be avoided in production.
-- Ran nmap host discovery, OS fingerprinting and SYN scans on an authorised lab subnet, then mapped each technique to MITRE ATT&CK T1046 detection and hardening responses.
+- Ran nmap host discovery, OS fingerprinting and SYN scans on an authorised isolated subnet, then mapped each technique to MITRE ATT&CK T1046 detection and hardening responses.
 - Moved a remote server to Ed25519 key-only SSH with root login disabled, verbose logging and a legal banner, confirmed in `auth.log` that password and invalid-user attempts were rejected, and classified every control as preventive, detective or corrective.
 - Served Apache over TLS from a versioned Docker image, then found in review that the private key was baked into the image layers, and wrote up the fix (run-time secrets, a Dockerfile, explicit port publishing).
 
@@ -37,7 +37,7 @@ The skills matrix is in [docs/SKILLS.md](docs/SKILLS.md).
 - **Web application security:** challenge categories only (XSS, authentication bypass, IDOR, sensitive data exposure, misconfiguration)
 
 ## Ethics & scope
-All testing was performed on virtual machines and virtual networks built for this work, or on public test services for connectivity checks (example.com, ifconfig.me, Google public DNS). Scanning was limited to the author's own private lab subnet. No unauthorised systems were accessed. Captures and recordings were sanitised: the author's public addresses were replaced with RFC 5737 documentation addresses, and account identifiers were removed. Screenshots that showed the author's name, account names, a typed credential or a public address were withheld rather than edited; each project README says what was withheld.
+All testing was performed on virtual machines and virtual networks built for this work, or on public test services for connectivity checks (example.com, ifconfig.me, Google public DNS). Scanning was limited to the author's own private test subnet. No unauthorised systems were accessed. Captures and recordings were sanitised: the author's public addresses were replaced with RFC 5737 documentation addresses, and account identifiers were removed. Screenshots that showed the author's name, account names, a typed credential or a public address were withheld rather than edited; each project README says what was withheld.
 
 ## Use
 Shared for professional evaluation. All rights reserved; see [LICENSE](LICENSE).

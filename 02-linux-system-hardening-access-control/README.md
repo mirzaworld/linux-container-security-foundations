@@ -21,7 +21,7 @@ A Linux server VM was built with full-disk encryption and used to demonstrate a 
 Scope: one VM on a local hypervisor, built for this work.
 
 ## Methodology
-1. **Install.** Installed UTM on macOS and booted the Ubuntu Server image with the installer's LVM encryption option enabled. This is the full-disk encryption step in the lab.
+1. **Install.** Installed UTM on macOS and booted the Ubuntu Server image with the installer's LVM encryption option enabled. This is the full-disk encryption step in the test.
 2. **Verify login.** Confirmed the first boot prompt and a successful login.
 3. **Create accounts.** Created two administrator accounts (both added to a `superusers` group) and one standard account:
    ```bash

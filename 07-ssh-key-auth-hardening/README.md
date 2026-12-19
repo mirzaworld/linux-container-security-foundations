@@ -9,7 +9,7 @@
 | **Frameworks** | NIST SP 800-53 IA-2 (identification and authentication), IA-5 (authenticator management), AC-6(2) (no privileged-account login), AC-8 (system use notification), AU-2, AU-3, AU-12 (audit events and content), CM-6; MITRE ATT&CK T1110 (brute force), T1021.004 (remote services: SSH); CIS Ubuntu Linux Benchmark section 5 (SSH server) |
 
 ## Executive summary
-Password-based SSH is the most brute-forced service on the internet. This lab removed it. An Ed25519 key with a passphrase replaced the password for the author's account. A second account was provisioned with a supplied public key and correct permissions. `sshd` was then set to key-only authentication with root login disabled, verbose logging and a pre-authentication warning banner. The authentication log confirmed that the key login was accepted, while invalid users and a forced password attempt were rejected.
+Password-based SSH is the most brute-forced service on the internet. This test removed it. An Ed25519 key with a passphrase replaced the password for the author's account. A second account was provisioned with a supplied public key and correct permissions. `sshd` was then set to key-only authentication with root login disabled, verbose logging and a pre-authentication warning banner. The authentication log confirmed that the key login was accepted, while invalid users and a forced password attempt were rejected.
 
 ## Objectives & scope
 - Verify password access and confirm the SSH service and its listeners.
@@ -17,29 +17,29 @@ Password-based SSH is the most brute-forced service on the internet. This lab re
 - Harden `sshd_config`, logging and the banner without locking out the administrator.
 - Classify each control by its primary objective.
 
-Scope: the author's assigned lab server. The proxy maps an external port to port 22 on the server. Host names and accounts below are placeholders.
+Scope: an authorised test server. The proxy maps an external port to port 22 on the server. Host names and accounts below are placeholders.
 
 ## Methodology
 1. **Baseline.** Logged in with a password, then confirmed that the service was running and listening on IPv4 and IPv6:
    ```bash
-   ssh -p <proxy-port> <user>@lab-server.example
+   ssh -p <proxy-port> <user>@test-server.example
    service ssh status
    sudo netstat -ntlp        # 0.0.0.0:22 and :::22
    ```
 2. **Generate a key on the client.** Ed25519, with a passphrase and 100 KDF rounds to slow offline cracking of a stolen key file:
    ```bash
-   ssh-keygen -t ed25519 -a 100 -o -C "<user>@lab" -f ~/.ssh/id_ed25519_lab
+   ssh-keygen -t ed25519 -a 100 -o -C "<user>@test" -f ~/.ssh/id_ed25519_test
    ```
 3. **Install it for the author's account.** Copied the public key and set strict permissions:
    ```bash
-   scp -P <proxy-port> ~/.ssh/id_ed25519_lab.pub <user>@lab-server.example:~/
+   scp -P <proxy-port> ~/.ssh/id_ed25519_test.pub <user>@test-server.example:~/
    # on the server
    mkdir -p ~/.ssh && chmod 700 ~/.ssh
-   cat ~/id_ed25519_lab.pub >> ~/.ssh/authorized_keys
+   cat ~/id_ed25519_test.pub >> ~/.ssh/authorized_keys
    chmod 600 ~/.ssh/authorized_keys
    ls -ld ~/.ssh
    ```
-   Then logged in with `ssh -i ~/.ssh/id_ed25519_lab ...`. The client asked for the key passphrase and the server did not ask for the account password.
+   Then logged in with `ssh -i ~/.ssh/id_ed25519_test ...`. The client asked for the key passphrase and the server did not ask for the account password.
 4. **Provision a second account.** Created the account and installed a supplied public key (not reproduced here), with root-owned files handed back to the user:
    ```bash
    sudo adduser labadmin
@@ -65,7 +65,7 @@ Scope: the author's assigned lab server. The proxy maps an external port to port
    ```bash
    sudo sshd -t && sudo service ssh restart
    ```
-6. **Logging and banner.** Confirmed `session optional pam_loginuid.so` in `/etc/pam.d/sshd`. The minimal image had no syslog service, so `rsyslogd` was started and checked with `ps aux | grep [r]syslogd`. The authorised-use notice from the handout went in `/etc/issue.net`, and sshd shows it before authentication.
+6. **Logging and banner.** Confirmed `session optional pam_loginuid.so` in `/etc/pam.d/sshd`. The minimal image had no syslog service, so `rsyslogd` was started and checked with `ps aux | grep [r]syslogd`. An authorised-use notice went in `/etc/issue.net`, and sshd shows it before authentication.
 7. **Verify.** Generated a key login, logins as non-existent users and a client forcing password authentication, then read `sudo tail -n 50 /var/log/auth.log`.
 
 ## Findings / Results
@@ -106,4 +106,4 @@ Scope: the author's assigned lab server. The proxy maps an external port to port
 SSH hardening, OpenSSH, sshd_config, Ed25519, public key authentication, key management, Linux permissions, PAM, rsyslog, auth.log analysis, account provisioning, least privilege, legal banners, preventive, detective and corrective controls, NIST SP 800-53, CIS Benchmark, MITRE ATT&CK T1110
 
 ---
-**Evidence:** seven screenshots exist in the original report (password login, key generation, `.ssh` permissions, `authorized_keys`, key login, `auth.log` entries and the banner). They are withheld because they show the author's lab account, the server's host name and the administrator's public key. The commands and results above are taken from the report.
+**Evidence:** seven screenshots exist in the original report (password login, key generation, `.ssh` permissions, `authorized_keys`, key login, `auth.log` entries and the banner). They are withheld because they show the author's account, the server's host name and the administrator's public key. The commands and results above are taken from the report.

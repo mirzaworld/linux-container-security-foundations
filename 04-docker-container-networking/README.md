@@ -9,7 +9,7 @@
 | **Frameworks** | NIST SP 800-53 SC-7 (boundary protection), AC-4 (information flow enforcement), SC-39 (process isolation), CM-7 (least functionality); CIS Docker Benchmark (container runtime: do not share the host network namespace) |
 
 ## Executive summary
-Docker's network mode decides how far a container's compromise can travel. A user-defined bridge (`labnet`) gives containers their own network segment and name-based service discovery, with traffic between them still unrestricted by default. Host mode removes the network boundary entirely. None mode removes networking, which is the strongest isolation and the least useful. The lab confirmed name-based connectivity on the user-defined bridge and showed why host mode should be avoided in production.
+Docker's network mode decides how far a container's compromise can travel. A user-defined bridge (`labnet`) gives containers their own network segment and name-based service discovery, with traffic between them still unrestricted by default. Host mode removes the network boundary entirely. None mode removes networking, which is the strongest isolation and the least useful. The test confirmed name-based connectivity on the user-defined bridge and showed why host mode should be avoided in production.
 
 ## Objectives and scope
 - Create a user-defined bridge network and run containers on it.
@@ -63,7 +63,7 @@ Scope: containers on one Docker host inside a VM. No registry or external servic
 ![None-network container](assets/none-network-container.png)
 *Figure 3. Container with no network mode: an external name does not resolve.*
 
-*Evidence note: the bridge-creation screenshot is withheld from this public copy because it shows the author's name in a recording command. The Part 2 terminal recording is included, with its header and handles sanitised: [`assets/part2-docker-terminal-session.cast`](assets/part2-docker-terminal-session.cast).*
+*Evidence note: the bridge-creation screenshot is withheld from this public copy because it shows the author's name in a recording command. The terminal recording is included, with its header and handles sanitised: [`assets/docker-terminal-session.cast`](assets/docker-terminal-session.cast).*
 
 ## Default bridge versus user-defined bridge
 

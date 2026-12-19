@@ -9,7 +9,7 @@
 | **Frameworks** | NIST SP 800-53 SC-8 (transmission confidentiality), SC-12 (key management), SC-17 (PKI certificates), CM-2 (baseline configuration), CM-6 (configuration settings); CIS Docker Benchmark (do not store secrets in images) |
 
 ## Executive summary
-A web server in a container is only as safe as the image it ships in. This lab stood up Apache httpd in a container, served custom content, enabled TLS on port 443 with a self-signed certificate, and versioned each state with `docker commit` (`contapache:1.0`, then `contapache:2.0-ssl`). It worked: the custom page was served over HTTP and `httpd -t` reported `Syntax OK` with TLS enabled. A review of the evidence found two gaps that matter in production. The private key was committed into the image layers, so anyone who can pull the image has the key. The first container published only port 80, so HTTPS was not reachable from the host until a new container was started with port 443 mapped.
+A web server in a container is only as safe as the image it ships in. This test stood up Apache httpd in a container, served custom content, enabled TLS on port 443 with a self-signed certificate, and versioned each state with `docker commit` (`contapache:1.0`, then `contapache:2.0-ssl`). It worked: the custom page was served over HTTP and `httpd -t` reported `Syntax OK` with TLS enabled. A review of the evidence found two gaps that matter in production. The private key was committed into the image layers, so anyone who can pull the image has the key. The first container published only port 80, so HTTPS was not reachable from the host until a new container was started with port 443 mapped.
 
 ## Objectives & scope
 - Run Apache in a container and prove it serves content on a mapped host port.
@@ -43,7 +43,7 @@ Scope: one container on the author's VM, reached at `localhost`. No public servi
    mkdir -p /usr/local/apache2/conf/ssl && cd /usr/local/apache2/conf/ssl
    openssl req -x509 -nodes -newkey rsa:2048 \
      -keyout apache.key -out apache.crt -days 365 \
-     -subj "/C=US/ST=MA/L=NEU/O=MSCY/CN=<lab-hostname>"
+     -subj "/C=US/ST=MA/L=Boston/O=Example/CN=<test-hostname>"
    ls -l          # apache.crt 0644, apache.key 0600
    ```
    The first attempt was typed as `-newkey -rsa:2048` and failed with `unsupported ... Algorithm (-rsa : 0)`. The algorithm name has no leading dash.
@@ -69,10 +69,10 @@ Scope: one container on the author's VM, reached at `localhost`. No public servi
 `httpd -t` also warned that `ServerName` is not set and that the host name `_default` could not be resolved. Neither stops the server, but setting `ServerName` removes the ambiguity in the certificate check and the logs.
 
 ## Detection & mitigation
-- **Keep keys out of images.** Mount the certificate and key at run time (`-v ./tls:/usr/local/apache2/conf/ssl:ro` or a Docker or Kubernetes secret) and build the configuration with a Dockerfile rather than `docker commit`. Anyone who could pull `2.0-ssl` should treat this key as exposed. It is a lab key, but in production it would have to be revoked and reissued.
+- **Keep keys out of images.** Mount the certificate and key at run time (`-v ./tls:/usr/local/apache2/conf/ssl:ro` or a Docker or Kubernetes secret) and build the configuration with a Dockerfile rather than `docker commit`. Anyone who could pull `2.0-ssl` should treat this key as exposed. It is a test key, but in production it would have to be revoked and reissued.
 - **Detect it.** Scan images for secrets before pushing (`docker history`, or an image or secret scanner in CI).
 - **Publish the port that is meant to be served.** `docker run -d -p 8443:443 contapache:2.0-ssl`, then verify with `curl -vk https://localhost:8443` and `openssl s_client -connect localhost:8443`.
-- **Use a trusted certificate outside the lab.** A self-signed certificate gives encryption without identity, so clients learn to click through warnings. Use an internal CA or ACME.
+- **Use a trusted certificate outside the test.** A self-signed certificate gives encryption without identity, so clients learn to click through warnings. Use an internal CA or ACME.
 - **Reduce privilege.** The image runs as root and was configured with `apt-get` inside a running container. A Dockerfile with a pinned base tag, a non-root user and a read-only file system is reproducible and auditable (CM-2).
 
 ## Lessons learned
